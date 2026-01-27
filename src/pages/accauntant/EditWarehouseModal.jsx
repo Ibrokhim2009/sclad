@@ -59,8 +59,10 @@ export default function EditWarehouseModal({ warehouse, isOpen, onClose, onSucce
         } else {
             // User is editing Sqm Price -> Update Total Price
             if (priceSqm && !isNaN(priceSqm)) {
-                const calculatedTotal = Number(priceSqm) * Number(areaSqm);
-                setPriceTotal(Math.round(calculatedTotal)); // Integer constraint
+                const rawTotal = Number(priceSqm) * Number(areaSqm);
+                // Round up to nearest 500 sum
+                const roundedTotal = Math.ceil(rawTotal / 500) * 500;
+                setPriceTotal(roundedTotal);
             } else {
                 setPriceTotal("");
             }
@@ -84,7 +86,7 @@ export default function EditWarehouseModal({ warehouse, isOpen, onClose, onSucce
         const params = {
             number: number,
             area_sqm: Number(areaSqm),
-            price_per_sqm_cents: Number(priceTotal),
+            price_per_sqm_cents: Math.round((Number(priceTotal) * 100) / Number(areaSqm)),
         };
 
         if (warehouse?.id) {

@@ -25,4 +25,7 @@ export const TenantApi = {
   tenant_notifications: async (params) => {
     return await callRPC("my_notifications", params);
   },
+  update_payment_plan: async (params) => {
+    return await callRPC("set_tenant_payment_plan", params);
+  }
 };

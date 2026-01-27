@@ -2,7 +2,8 @@
 import React, { useContext, useMemo, useState, useEffect } from "react";
 import { Context } from "../../App";
 import { PaymentsApi } from "../../api/services/payments";
-import { TenantApi } from "../../api/services/tenants"; // Import TenantApi
+import { TenantApi } from "../../api/services/tenants";
+import { AccauntantApi } from "../../api/services/accauntant";
 import TenantsHeader from "../../components/tenants/TenantsHeader";
 import TenantsFilters from "../../components/tenants/TenantsFilters";
 import TenantsDesktopTable from "../../components/tenants/TenantsDesktopTable";
@@ -12,6 +13,7 @@ import EditPaymentModal from "../../components/tenants/EditPaymentModal";
 import DeleteConfirmationModal from "../../components/tenants/DeleteConfirmationModal";
 import TenantFormModal from "../../components/tenants/TenantFormModal";
 import TenantCloseDebtsModal from "../../components/tenants/TenantCloseDebtsModal";
+import TenantPaymentPlanModal from "../../components/tenants/TenantPaymentPlanModal";
 import { useSearchParams } from "react-router-dom";
 import { AlertCircle, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -53,6 +55,10 @@ export default function Tenants() {
   // State for debt payment modal
   const [debtModalOpen, setDebtModalOpen] = useState(false);
   const [currentTenantForDebt, setCurrentTenantForDebt] = useState(null);
+
+  // State for payment plan modal
+  const [planModalOpen, setPlanModalOpen] = useState(false);
+  const [currentTenantForPlan, setCurrentTenantForPlan] = useState(null);
 
   useEffect(() => {
     setLocalPayments(contextPayments);
@@ -150,6 +156,14 @@ export default function Tenants() {
         0
       );
 
+      const totalPaidCash = tenantPayments
+        .filter(p => p.method_code === 'cash')
+        .reduce((sum, p) => sum + (Number(p.amount_rub) || 0), 0);
+
+      const totalPaidBank = tenantPayments
+        .filter(p => p.method_code !== 'cash')
+        .reduce((sum, p) => sum + (Number(p.amount_rub) || 0), 0);
+
       return {
         ...tenant,
         warehouses: rentedWarehouses,
@@ -159,6 +173,8 @@ export default function Tenants() {
         warehouseCount: rentedWarehouses.length,
         totalMonthlyPayment,
         totalPaid: totalPaidRub,
+        totalPaidCash,
+        totalPaidBank,
         totalAccrued: Math.round(totalAccrued * 100) / 100,
         totalBalance: Math.round(totalBalance * 100) / 100,
         debt_rub: Math.round(debt_rub * 100) / 100,
@@ -301,6 +317,8 @@ export default function Tenants() {
       return;
     }
 
+    // Constraint checks relaxed for 'wipe' functionality
+    /*
     if (tenant.warehouseCount > 0) {
       alert("Нельзя удалить арендатора, у которого есть арендованные склады!");
       return;
@@ -310,6 +328,7 @@ export default function Tenants() {
       alert("Нельзя удалить арендатора с ненулевым балансом! (Должен быть 0)");
       return;
     }
+    */
 
     setDeletingTenantId(tenantId);
   };
@@ -318,15 +337,26 @@ export default function Tenants() {
     if (!deletingTenantId) return;
     const tenantId = deletingTenantId;
 
-    // Logic from before
     let tenant = tenantsWithData.find(t => (t.tenant_id || t.user_id || t.id) === tenantId);
     if (!tenant) {
       tenant = tenantsWithData.find(t => t.user_id === tenantId);
     }
 
+    const isWipe = window.confirm(
+      `ВНИМАНИЕ! Вы хотите ПОЛНОСТЬЮ УДАЛИТЬ арендатора ${tenant?.full_name || ""} вместе со всеми его договорами, платежами и архивами? Это действие НЕОБРАТИМО.`
+    );
+
     try {
-      // Use tenant_id for deletion if available
-      await TenantApi.delete_tenant({ tenant_id: tenant?.tenant_id || tenant?.user_id || tenantId });
+      if (isWipe) {
+        await AccauntantApi.wipe_tenant_history({
+          tenant_id: tenant?.tenant_id || tenant?.user_id || tenantId
+        });
+      } else {
+        // Обычное мягкое удаление (если нет истории) или блокировка
+        await TenantApi.delete_tenant({
+          tenant_id: tenant?.tenant_id || tenant?.user_id || tenantId
+        });
+      }
 
       const res = await TenantApi.list_tenants();
       if (res?.tenants) setTenants(res.tenants);
@@ -373,6 +403,10 @@ export default function Tenants() {
             const updatedPayments = await PaymentsApi.get_all_payments();
             setLocalPayments(updatedPayments);
           }}
+          onPlan={(tenant) => {
+            setCurrentTenantForPlan(tenant);
+            setPlanModalOpen(true);
+          }}
           role={role}
         />
 
@@ -388,6 +422,10 @@ export default function Tenants() {
           onDelete={role ? handleDeleteTenant : undefined}
           onEditPayment={setEditingPayment}
           onDeletePayment={setDeletingPaymentId}
+          onPlan={(tenant) => {
+            setCurrentTenantForPlan(tenant);
+            setPlanModalOpen(true);
+          }}
           role={role}
         />
 
@@ -521,6 +559,19 @@ export default function Tenants() {
         onSuccess={async () => {
           const updatedPayments = await PaymentsApi.get_all_payments();
           setLocalPayments(updatedPayments);
+        }}
+      />
+
+      <TenantPaymentPlanModal
+        isOpen={planModalOpen}
+        onClose={() => {
+          setPlanModalOpen(false);
+          setCurrentTenantForPlan(null);
+        }}
+        tenant={currentTenantForPlan}
+        onSuccess={async () => {
+          const res = await TenantApi.list_tenants();
+          if (res?.tenants) setTenants(res.tenants);
         }}
       />
     </div>

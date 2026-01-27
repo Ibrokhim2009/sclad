@@ -53,9 +53,9 @@ export default function TenantFormModal({ tenant, onClose, onSave }) {
     };
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-gray-200">
-                <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden border border-gray-200/50">
+                <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-slate-50/50">
                     <h2 className="text-lg font-bold text-gray-900 tracking-tight">
                         {tenant ? "Редактировать арендатора" : "Новый арендатор"}
                     </h2>

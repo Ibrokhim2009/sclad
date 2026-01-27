@@ -12,8 +12,11 @@ export default function TenantCloseDebtsModal({
   tenant,
   onSuccess,
 }) {
+  const role = localStorage.getItem("role");
+  const isSecondary = role === "accountant_secondary";
+
   const [splits, setSplits] = useState([
-    { id: Date.now(), amount: "", method: "cash", comment: "" }
+    { id: Date.now(), amount: "", method: isSecondary ? "bank_transfer" : "cash", comment: "" }
   ]);
   const [loading, setLoading] = useState(false);
 
@@ -21,12 +24,12 @@ export default function TenantCloseDebtsModal({
   useEffect(() => {
     if (isOpen && tenant?.balance_rub < 0) {
       setSplits([
-        { id: Date.now(), amount: Math.abs(tenant.balance_rub).toString(), method: "cash", comment: "Полное закрытие долгов" }
+        { id: Date.now(), amount: Math.abs(tenant.balance_rub).toString(), method: isSecondary ? "bank_transfer" : "cash", comment: "Полное закрытие долгов" }
       ]);
     } else if (isOpen) {
-      setSplits([{ id: Date.now(), amount: "", method: "cash", comment: "" }]);
+      setSplits([{ id: Date.now(), amount: "", method: isSecondary ? "bank_transfer" : "cash", comment: "" }]);
     }
-  }, [isOpen, tenant]);
+  }, [isOpen, tenant, isSecondary]);
 
   const debt = useMemo(() =>
     tenant?.balance_rub < 0 ? Math.abs(tenant.balance_rub) : 0
@@ -43,10 +46,10 @@ export default function TenantCloseDebtsModal({
     { id: "card", label: "Карта", icon: CreditCard, color: "text-blue-600", bg: "bg-blue-50" },
     { id: "bank_transfer", label: "Безнал", icon: Landmark, color: "text-violet-600", bg: "bg-violet-50" },
     { id: "online", label: "Онлайн", icon: Globe, color: "text-orange-600", bg: "bg-orange-50" },
-  ];
+  ].filter(m => !isSecondary || m.id !== "cash");
 
   const addSplit = () => {
-    setSplits([...splits, { id: Date.now(), amount: "", method: "cash", comment: "" }]);
+    setSplits([...splits, { id: Date.now(), amount: "", method: isSecondary ? "bank_transfer" : "cash", comment: "" }]);
   };
 
   const removeSplit = (id) => {
@@ -98,10 +101,10 @@ export default function TenantCloseDebtsModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-gray-100">
+    <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
+      <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-gray-200/50">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-gray-50/50">
+        <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-slate-50/50">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center ring-4 ring-primary/5">
               <Wallet className="w-6 h-6 text-primary" />
@@ -196,8 +199,8 @@ export default function TenantCloseDebtsModal({
                               key={m.id}
                               onClick={() => updateSplit(split.id, "method", m.id)}
                               className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border transition-all duration-200 ${split.method === m.id
-                                  ? `border-primary bg-primary/5 text-primary shadow-sm`
-                                  : "border-gray-200 bg-white text-gray-500 hover:border-gray-300"
+                                ? `border-primary bg-primary/5 text-primary shadow-sm`
+                                : "border-gray-200 bg-white text-gray-500 hover:border-gray-300"
                                 }`}
                             >
                               <m.icon className={`w-4 h-4 ${split.method === m.id ? 'text-primary' : 'text-gray-400'}`} />

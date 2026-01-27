@@ -17,7 +17,6 @@ import {
   X,
   Calendar as CalendarIcon,
 } from "lucide-react";
-import { NavLink } from "react-router-dom";
 import TenantCloseDebtsModal from "./TenantCloseDebtsModal";
 
 export default function TenantsDesktopTable({
@@ -29,7 +28,10 @@ export default function TenantsDesktopTable({
   onEditPayment,
   onRefresh,
   onDeletePayment,
+  onPlan,
   role,
+  onEdit,
+  onDelete,
 }) {
   const [debtModalOpen, setDebtModalOpen] = React.useState(false);
   const [currentTenant, setCurrentTenant] = React.useState(null);
@@ -145,23 +147,43 @@ export default function TenantsDesktopTable({
                     </div>
                   </td>
                   <td className="px-4 py-2.5 text-right">
-                    {tenant.balance_rub < 0 ? (
-                      <span className="text-red-600 font-bold font-mono text-[13px] tabular-nums">
-                        −{formatSum(Math.abs(tenant.balance_rub))}
-                      </span>
-                    ) : tenant.balance_rub > 0 ? (
-                      <span className="text-emerald-600 font-bold font-mono text-[13px] tabular-nums">
-                        +{formatSum(tenant.balance_rub)}
-                      </span>
-                    ) : (
-                      <span className="text-gray-400 text-[13px]">0 sum</span>
-                    )}
+                    <div className="flex flex-col items-end">
+                      {tenant.balance_rub < 0 ? (
+                        <span className="text-red-500 font-bold font-mono text-[13px] tabular-nums">
+                          −{formatSum(Math.abs(tenant.balance_rub))}
+                        </span>
+                      ) : tenant.balance_rub > 0 ? (
+                        <span className="text-emerald-500 font-bold font-mono text-[13px] tabular-nums">
+                          +{formatSum(tenant.balance_rub)}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400 text-[13px]">0 sum</span>
+                      )}
+
+                      {/* Planned Payments Info */}
+                      {(tenant.planned_cash_rub > 0 || tenant.planned_bank_rub > 0) && (
+                        <div className="flex items-center gap-1.5 mt-0.5 opacity-60">
+                          {tenant.planned_cash_rub > 0 && (
+                            <div className="flex items-center gap-0.5 text-[9px] font-bold text-amber-600 bg-amber-50 px-1 rounded">
+                              <Wallet className="w-2.5 h-2.5" />
+                              {formatSum(tenant.planned_cash_rub).replace(" sum", "")}
+                            </div>
+                          )}
+                          {tenant.planned_bank_rub > 0 && (
+                            <div className="flex items-center gap-0.5 text-[9px] font-bold text-blue-600 bg-blue-50 px-1 rounded">
+                              <CreditCard className="w-2.5 h-2.5" />
+                              {formatSum(tenant.planned_bank_rub).replace(" sum", "")}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </td>
                   <td className="px-4 py-2.5 text-center">
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${tenant.isRented
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-100"
-                          : "bg-gray-50 text-gray-500 border-gray-100"
+                        ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                        : "bg-gray-50 text-gray-500 border-gray-100"
                         }`}
                     >
                       {tenant.isRented ? (
@@ -191,15 +213,29 @@ export default function TenantsDesktopTable({
                         </button>
                       )}
                       {role && (
-                        <NavLink
-                          to={`edit/${tenantId}`}
-                          className="p-1.5 text-gray-500 hover:bg-gray-50 rounded-lg transition-colors duration-150"
+                        <button
+                          onClick={() => onPlan(tenant)}
+                          className="p-1.5 text-amber-500 hover:bg-amber-50 rounded-lg transition-colors duration-150"
+                          title="План оплат"
                         >
-                          <Edit2 className="w-4 h-4" />
-                        </NavLink>
+                          <CalendarIcon className="w-4 h-4" />
+                        </button>
                       )}
                       {role && (
-                        <button className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors duration-150">
+                        <button
+                          onClick={() => onEdit(tenant)}
+                          className="p-1.5 text-gray-400 hover:bg-gray-50 rounded-lg transition-colors duration-150"
+                          title="Редактировать"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                      )}
+                      {role && (
+                        <button
+                          onClick={() => onDelete(tenantId)}
+                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors duration-150"
+                          title="Удалить"
+                        >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       )}
@@ -236,7 +272,7 @@ export default function TenantsDesktopTable({
                               className="w-full h-full py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-all duration-200 shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2.5 text-sm"
                             >
                               <Wallet className="w-5 h-5" />
-                              Оплатить долг
+                              Оплатить
                             </button>
                           </div>
 
@@ -250,13 +286,51 @@ export default function TenantsDesktopTable({
                             </div>
                           </div>
 
-                          <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-                            <div className="flex items-center gap-2 text-gray-400 text-[11px] uppercase tracking-wider mb-2 font-bold">
-                              <Calendar className="w-3.5 h-3.5" />
-                              начислено
+                          <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 shadow-sm">
+                            <div className="flex items-center gap-2 text-emerald-600 text-[11px] uppercase tracking-wider mb-2 font-bold">
+                              <Wallet className="w-3.5 h-3.5" />
+                              Налом
                             </div>
-                            <div className="text-xl font-bold text-gray-900 tabular-nums">
-                              {formatSum(tenant.totalAccrued)}
+                            <div className="text-xl font-bold text-emerald-700 tabular-nums">
+                              {formatSum(tenant.totalPaidCash)}
+                            </div>
+                          </div>
+                          <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 shadow-sm">
+                            <div className="flex items-center gap-2 text-emerald-600 text-[11px] uppercase tracking-wider mb-2 font-bold">
+                              <Wallet className="w-3.5 h-3.5" />
+                              Налом остаток
+                            </div>
+                            <div className="text-xl font-bold text-emerald-700 tabular-nums">
+                              {formatSum(tenant.planned_cash_rub - tenant.totalPaidCash)}
+                            </div>
+                          </div>
+
+                          <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 shadow-sm">
+                            <div className="flex items-center gap-2 text-blue-600 text-[11px] uppercase tracking-wider mb-2 font-bold">
+                              <CreditCard className="w-3.5 h-3.5" />
+                              Безнал
+                            </div>
+                            <div className="text-xl font-bold text-blue-700 tabular-nums">
+                              {formatSum(tenant.totalPaidBank)}
+                            </div>
+                          </div>
+                          <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 shadow-sm">
+                            <div className="flex items-center gap-2 text-blue-600 text-[11px] uppercase tracking-wider mb-2 font-bold">
+                              <CreditCard className="w-3.5 h-3.5" />
+                              Безнал остаток
+                            </div>
+                            <div className="text-xl font-bold text-blue-700 tabular-nums">
+                              {formatSum(tenant.planned_bank_rub - tenant.totalPaidBank)}
+                            </div>
+                          </div>
+
+                          <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
+                            <div className="flex text-[red] items-center gap-2 text-[11px] uppercase tracking-wider mb-2 font-bold">
+                              <Calendar className="w-3.5 h-3.5" />
+                              Остаток общий
+                            </div>
+                            <div className="text-xl font-bold text-[red] tabular-nums">
+                              {formatSum(tenant.balance_rub + tenant.totalPaid)}
                             </div>
                           </div>
                         </div>

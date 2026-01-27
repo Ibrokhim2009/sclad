@@ -34,6 +34,7 @@ export default function TenantsMobileList({
     role,
     onEdit,   // Added prop
     onDelete, // Added prop
+    onPlan,   // Added prop
 }) {
     const [debtModalOpen, setDebtModalOpen] = React.useState(false);
     const [currentTenant, setCurrentTenant] = React.useState(null);
@@ -138,6 +139,17 @@ export default function TenantsMobileList({
                                                     {role && (
                                                         <button
                                                             onClick={() => {
+                                                                onPlan && onPlan(tenant);
+                                                                setMobileMenuOpen(null);
+                                                            }}
+                                                            className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-50 w-full text-left transition-colors font-medium"
+                                                        >
+                                                            <CalendarIcon className="w-4 h-4 text-amber-500" /> План оплат
+                                                        </button>
+                                                    )}
+                                                    {role && (
+                                                        <button
+                                                            onClick={() => {
                                                                 onDelete && onDelete(tenantId);
                                                                 setMobileMenuOpen(null);
                                                             }}
@@ -177,9 +189,9 @@ export default function TenantsMobileList({
                                     <div className="text-right">
                                         <div
                                             className={`text-[15px] font-bold tabular-nums font-mono ${tenant.balance_rub < 0
-                                                ? "text-red-600"
+                                                ? "text-red-500"
                                                 : tenant.balance_rub > 0
-                                                    ? "text-emerald-600"
+                                                    ? "text-emerald-500"
                                                     : "text-gray-400"
                                                 }`}
                                         >
@@ -189,57 +201,75 @@ export default function TenantsMobileList({
                                                     ? `+${formatSum(tenant.balance_rub)}`
                                                     : "0 sum"}
                                         </div>
-                                    </div>
-                                </div>
 
-                                {/* Кнопки действий */}
-                                {tenant.isRented && (
-                                    <div className="grid grid-cols-2 gap-2">
-                                        <button
-                                            onClick={() => toggleExpand(tenantId, "warehouses")}
-                                            className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors border ${isExpanded && expandedSection === "warehouses"
-                                                ? "bg-primary/10 text-primary border-primary/20"
-                                                : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
-                                                }`}
-                                        >
-                                            <Building2 className="w-3.5 h-3.5" />
-                                            Склады
-                                            {isExpanded && expandedSection === "warehouses" ? (
-                                                <ChevronUp className="w-3 h-3" />
-                                            ) : (
-                                                <ChevronDown className="w-3 h-3" />
-                                            )}
-                                        </button>
-                                        <button
-                                            onClick={() => toggleExpand(tenantId, "payments")}
-                                            className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors border ${isExpanded && expandedSection === "payments"
-                                                ? "bg-violet-50 text-violet-700 border-violet-100"
-                                                : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
-                                                }`}
-                                        >
-                                            <CreditCard className="w-3.5 h-3.5" />
-                                            Платежи
-                                            {isExpanded && expandedSection === "payments" ? (
-                                                <ChevronUp className="w-3 h-3" />
-                                            ) : (
-                                                <ChevronDown className="w-3 h-3" />
-                                            )}
-                                        </button>
-                                        {(tenant.debt_rub > 0 || true) && (
-                                            <button
-                                                onClick={() => {
-                                                    setCurrentTenant(tenant);
-                                                    setDebtModalOpen(true);
-                                                }}
-                                                className="col-span-2 flex items-center justify-center gap-2 px-3 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-primary/90 transition-all shadow-sm active:translate-y-0.5"
-                                            >
-                                                <Wallet className="w-4 h-4" />
-                                                Принять оплату
-                                            </button>
+                                        {/* Planned Payments Info */}
+                                        {(tenant.planned_cash_rub > 0 || tenant.planned_bank_rub > 0) && (
+                                            <div className="flex items-center justify-end gap-1.5 mt-1 opacity-70">
+                                                {tenant.planned_cash_rub > 0 && (
+                                                    <div className="flex items-center gap-0.5 text-[9px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100">
+                                                        <Wallet className="w-2.5 h-2.5" />
+                                                        {formatSum(tenant.planned_cash_rub).replace(" sum", "")}
+                                                    </div>
+                                                )}
+                                                {tenant.planned_bank_rub > 0 && (
+                                                    <div className="flex items-center gap-0.5 text-[9px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">
+                                                        <CreditCard className="w-2.5 h-2.5" />
+                                                        {formatSum(tenant.planned_bank_rub).replace(" sum", "")}
+                                                    </div>
+                                                )}
+                                            </div>
                                         )}
                                     </div>
-                                )}
+                                </div>
                             </div>
+
+                            {/* Кнопки действий */}
+                            {tenant.isRented && (
+                                <div className="grid grid-cols-2 gap-2">
+                                    <button
+                                        onClick={() => toggleExpand(tenantId, "warehouses")}
+                                        className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors border ${isExpanded && expandedSection === "warehouses"
+                                            ? "bg-primary/10 text-primary border-primary/20"
+                                            : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                                            }`}
+                                    >
+                                        <Building2 className="w-3.5 h-3.5" />
+                                        Склады
+                                        {isExpanded && expandedSection === "warehouses" ? (
+                                            <ChevronUp className="w-3 h-3" />
+                                        ) : (
+                                            <ChevronDown className="w-3 h-3" />
+                                        )}
+                                    </button>
+                                    <button
+                                        onClick={() => toggleExpand(tenantId, "payments")}
+                                        className={`flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold transition-colors border ${isExpanded && expandedSection === "payments"
+                                            ? "bg-violet-50 text-violet-700 border-violet-100"
+                                            : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                                            }`}
+                                    >
+                                        <CreditCard className="w-3.5 h-3.5" />
+                                        Платежи
+                                        {isExpanded && expandedSection === "payments" ? (
+                                            <ChevronUp className="w-3 h-3" />
+                                        ) : (
+                                            <ChevronDown className="w-3 h-3" />
+                                        )}
+                                    </button>
+                                    {(tenant.debt_rub > 0 || true) && (
+                                        <button
+                                            onClick={() => {
+                                                setCurrentTenant(tenant);
+                                                setDebtModalOpen(true);
+                                            }}
+                                            className="col-span-2 flex items-center justify-center gap-2 px-3 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-semibold hover:bg-primary/90 transition-all shadow-sm active:translate-y-0.5"
+                                        >
+                                            <Wallet className="w-4 h-4" />
+                                            Принять оплату
+                                        </button>
+                                    )}
+                                </div>
+                            )}
 
                             {/* Расширенная секция складов */}
                             {isExpanded && expandedSection === "warehouses" && (
@@ -265,6 +295,24 @@ export default function TenantsMobileList({
                                                 </div>
                                                 <div className="text-sm font-bold text-emerald-600 tabular-nums font-mono">
                                                     {formatSum(tenant.totalPaid)}
+                                                </div>
+                                            </div>
+                                            <div className="bg-emerald-50 p-3 rounded-xl border border-emerald-100 shadow-sm">
+                                                <div className="flex items-center gap-1.5 text-emerald-600 text-[10px] uppercase font-bold mb-1">
+                                                    <Wallet className="w-3 h-3" />
+                                                    Налом
+                                                </div>
+                                                <div className="text-sm font-bold text-emerald-700 tabular-nums font-mono">
+                                                    {formatSum(tenant.totalPaidCash)}
+                                                </div>
+                                            </div>
+                                            <div className="bg-blue-50 p-3 rounded-xl border border-blue-100 shadow-sm">
+                                                <div className="flex items-center gap-1.5 text-blue-600 text-[10px] uppercase font-bold mb-1">
+                                                    <CreditCard className="w-3 h-3" />
+                                                    Безнал
+                                                </div>
+                                                <div className="text-sm font-bold text-blue-700 tabular-nums font-mono">
+                                                    {formatSum(tenant.totalPaidBank)}
                                                 </div>
                                             </div>
                                         </div>

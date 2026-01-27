@@ -22,4 +22,5 @@ export const PaymentsApi = {
   set_tenant_payment_plan: async (params) => {
     return await callRPC("set_tenant_payment_plan", params);
   },
+  
 };

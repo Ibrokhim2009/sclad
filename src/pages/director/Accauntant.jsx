@@ -175,19 +175,19 @@ function Accountant() {
             <div key={i} className="bg-white rounded-lg px-4 py-3 text-center">
               <stat.icon
                 className={`w-5 h-5 mx-auto mb-1 ${stat.highlight
-                    ? "text-brand"
-                    : stat.danger
-                      ? "text-red-600"
-                      : "text-gray-500"
+                  ? "text-brand"
+                  : stat.danger
+                    ? "text-red-600"
+                    : "text-gray-500"
                   }`}
               />
               <p className="text-xs text-gray-600">{stat.label}</p>
               <p
                 className={`text-lg font-bold ${stat.highlight
-                    ? "text-brand"
-                    : stat.danger
-                      ? "text-red-600"
-                      : "text-gray-900"
+                  ? "text-brand"
+                  : stat.danger
+                    ? "text-red-600"
+                    : "text-gray-900"
                   }`}
               >
                 {stat.value}
@@ -212,7 +212,7 @@ function Accountant() {
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-2 text-sm border border-gray-300 rounded-md focus:ring-1 focus:ring-brand outline-none bg-white"
+              className="px-3 py-2 text-sm border border-slate-300 rounded-md focus:ring-1 focus:ring-brand outline-none bg-slate-50 text-slate-700"
             >
               <option value="all">Все роли</option>
               <option value="Главный бухгалтер">Главный бухгалтер</option>
@@ -280,8 +280,8 @@ function Accountant() {
               <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
                 <span
                   className={`flex items-center gap-1 px-2 py-1 rounded-md font-medium ${acc.role === "Главный бухгалтер"
-                      ? "bg-brand/10 text-brand"
-                      : "bg-gray-100 text-gray-700"
+                    ? "bg-brand/10 text-brand"
+                    : "bg-gray-100 text-gray-700"
                     }`}
                 >
                   {acc.role === "Главный бухгалтер" && (
@@ -314,7 +314,7 @@ function Accountant() {
       {/* Модальное окно – компактное и чистое */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+          className="fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50"
           onClick={closeModal}
         >
           <div

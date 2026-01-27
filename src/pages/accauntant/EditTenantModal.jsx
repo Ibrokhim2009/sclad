@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { TenantApi } from "../../api/services/tenants";
-import { X, Save, Eye, EyeOff, User, Phone, Lock, AlertTriangle } from "lucide-react";
+import { X, Save, Eye, EyeOff, User, Phone, Lock, AlertTriangle, Clock } from "lucide-react";
 
 export default function EditTenantModal({ tenant, isOpen, onClose, onSuccess }) {
     const isCreateMode = !tenant;

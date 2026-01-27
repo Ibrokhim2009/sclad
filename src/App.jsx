@@ -27,6 +27,7 @@ import { PaymentsApi } from "./api/services/payments";
 
 import ProtectedRoute from "./routes/PropectedRoutes";
 import GlobalLoader from "./components/GlobalLoader";
+import { AccauntantApi } from "./api/services/accauntant";
 
 export const Context = createContext();
 
@@ -36,6 +37,7 @@ function App() {
   const [payments, setPayments] = useState([]);
   const [tenantDebt, setTenantDebt] = useState({});
   const [isLoading, setIsLoading] = useState(false); // Start false, set true in effect
+  const [accountantDashboardData, setAccountantDashboardData] = useState({});
 
   // Tenant specific state
   const [tenantDashboard, setTenantDashboard] = useState({});
@@ -67,14 +69,16 @@ function App() {
 
         } else if (['director', 'accountant_primary', 'accountant_secondary'].includes(role)) {
           // Load Admin Data
-          const [paymentsRes, tenantsRes, warehousesRes] = await Promise.all([
+          const [paymentsRes, tenantsRes, warehousesRes, accountantDashboardDataRes] = await Promise.all([
             PaymentsApi.get_all_payments(),
             TenantApi.list_tenants(),
-            WarehousesApi.list_warehouses()
+            WarehousesApi.list_warehouses(),
+            AccauntantApi.accountant_main_dashboard()
           ]);
           setPayments(paymentsRes);
           setTenants(tenantsRes?.tenants || []);
           setWarehouses(warehousesRes?.warehouses || []);
+          setAccountantDashboardData(accountantDashboardDataRes || [])
         }
       } catch (err) {
         console.error("Error loading data:", err);
@@ -85,7 +89,7 @@ function App() {
 
     loadData();
   }, []);
-  console.log(tenantDashboard)
+  console.log(accountantDashboardData)
   if (isLoading) {
     return <GlobalLoader />;
   }
@@ -109,6 +113,7 @@ function App() {
         setTenantNotifications,
         tenantWarehouses,
         setTenantWarehouses,
+        accountantDashboardData
       }}
     >
       <Routes>
